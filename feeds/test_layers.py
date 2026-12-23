@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from urllib.error import HTTPError
 
 import snapshot as s
@@ -85,6 +86,26 @@ class Layers(unittest.TestCase):
         self.assertEqual(e["longitude"],15)
         self.assertEqual(e["id"],"synthetic1")
         self.assertTrue(e["detail"]["sources"])
+
+    def test_eonet_real_faults(self):
+        # Seen live 2026-12-23: mistyped coordinates, and thousands of fires never closed.
+        doc=json.loads(fixture(eonet).read_text("utf-8-sig"))
+        good=doc["events"][0]
+        def row(i,date="2026-12-20T00:00:00Z",xy=(15,37)):
+            return dict(good,id="t%d"%i,geometry=[dict(type="Point",coordinates=list(xy),date=date)])
+        def run(rows):
+            with tempfile.TemporaryDirectory() as folder:
+                path=Path(folder)/"in.json"
+                path.write_text(json.dumps(dict(events=rows)))
+                return [e["id"] for e in eonet.normalize(path,NOW)["events"]]
+        old=[row(i,"2026-06-01T00:00:00Z") for i in range(100,7300)]
+        bad=[row(1,xy=(189,7)),row(2,xy=(14,200)),row(3,xy=(None,1)),dict(row(4),geometry=[]),
+             dict(row(5),sources=None)]
+        with patch("builtins.print"):
+            self.assertEqual(sorted(run(old+bad+[row(6),row(7)])),["t6","t7"])
+            with self.assertRaises(ValueError):
+                run(bad+[row(6)])
+        self.assertEqual(run([row(1,"2026-11-21T01:59:59Z"),row(2,"2026-11-21T02:00:01Z")]),["t2"])
 
     def test_no_retry(self):
         calls=[]
