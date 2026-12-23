@@ -262,7 +262,7 @@ jobs:
         run: |
           set -euo pipefail
           input="$RUNNER_TEMP/input"
-          curl --fail --silent --proto '=https' --max-time 60 --output "$input" "https://eonet.gsfc.nasa.gov/api/v3/events?status=open"
+          curl --fail --silent --proto '=https' --max-time 60 --output "$input" "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=31"
           python -B feeds/eonet.py "$input" --generated "$(date +%s000)" --require-fresh --output "$RUNNER_TEMP/eonet.json"
       - name: Publish by explicit FTPS using the Straylight deployment pattern
         shell: bash
