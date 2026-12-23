@@ -59,11 +59,11 @@ class Reports(unittest.TestCase):
         self.assertEqual(region['name'],'California, United States')
         self.assertEqual(by_id['AU']['name'],'Australia')
         self.assertEqual(by_id['BR12']['name'],'Goias, Brazil')
-        self.assertEqual(region['total'],4)
-        self.assertEqual(set(region['groups'].values()),{1})
+        self.assertEqual(region['total'],5)
+        self.assertEqual(region['groups'],{'unrest':1,'force posture':1,'coercion':1,'violence':2})
         self.assertEqual((region['longitude'],region['latitude']),(-122,39))
         self.assertEqual(len(region['urls']),2)
-        self.assertTrue(region['urls'][0]['url'].endswith('/102'))
+        self.assertTrue(region['urls'][0]['url'].endswith('/104'))
         headlines=s.read(self.out/'news.json')['events']
         self.assertEqual(len(headlines),6)
         self.assertTrue(all(item['url'].startswith('https:') for item in headlines))
@@ -107,22 +107,52 @@ class Reports(unittest.TestCase):
                     out.write('\t'.join(row)+'\n')
             digest=hashlib.md5(path.read_bytes(),usedforsecurity=False).hexdigest()
             return f'{path.stat().st_size} {digest} https://example.org/{path.name}'
-        lines=[stage(i) for i in range(101)]
+        lines={i:stage(i) for i in range(-95,101)}
         def run(steps):
             folder=self.out/('run'+str(steps[1]))
             for i in steps:
                 index.write_text(lines[i])
                 gdelt.publish(index,folder,start+i*gdelt.SLOT,folder if i else None)
                 doc=s.read(folder/'conflict.json')
-                self.assertEqual(doc['slots_observed'],min(96,i+1))
+                self.assertEqual(doc['slots_observed'],96)
                 self.assertEqual(doc['missing_slots'],0)
-                self.assertEqual(doc['total_events'],sum(1+j%4 for j in range(max(0,i-95),i+1)))
+                self.assertEqual(doc['total_events'],sum(1+j%4 for j in range(i-95,i+1)))
             return doc
         perfect=run(list(range(101)))
         for gap in [24,36,92,100]:
             steps=list(range(0,100,gap))+[100] if gap<=36 else [0,gap,*range(gap+1,101)]
             self.assertEqual(run(steps),perfect)
         self.assertEqual(len(gdelt.editions(NOW,[NOW-i*gdelt.SLOT for i in range(96)])),8)
+
+    def test_one_report_per_article_place_and_group(self):
+        row=gdelt.files(INDEX)['export'].read_text().splitlines()[0].split('\t')
+        def event(i,code,place,url,sources='1'):
+            f=row[:]
+            f[0],f[28],f[32],f[53],f[54],f[60]=str(i),code,sources,place[:2],place,url
+            return '\t'.join(f)
+        a,b='https://one.example.org/a','https://two.example.org/b'
+        path=self.out/'rows'
+        path.write_text('\n'.join([event(1,'18','US06',a),event(2,'19','US06',a),event(3,'20','US06',a,'9'),
+            event(4,'14','US06',a),event(5,'18','FR75',a),event(6,'18','US06',b),event(7,'18','',b)])+'\n')
+        doc=gdelt.conflict(path,NOW)
+        self.assertEqual((doc['total_events'],doc['reports'],doc['unplaced_events']),(7,5,1))
+        self.assertEqual(doc['region_totals'],{'US06':[3,2],'FR75':[1,1]})
+
+    def test_labels_ahead_of_the_clock(self):
+        # GDELT publishes the 10:15 file at about 10:05.
+        now=NOW-10*60000
+        gdelt.publish(INDEX,self.out,now,DATA/'previous',DATA/'outlets.json')
+        news=s.read(self.out/'news.json')
+        self.assertEqual(len(news['events']),6)
+        for name in ('news.json','conflict.json'):
+            doc=s.read(self.out/name)
+            for item in doc['events']:
+                self.assertLessEqual(s.millis(item.get('seen_at') or item['occurred_at']),now)
+
+    def test_first_run_is_a_full_day(self):
+        latest,slots,gaps=gdelt.plan(INDEX,None)
+        self.assertEqual((len(slots),slots[-1],slots[0],gaps),(96,latest,latest-95*gdelt.SLOT,set()))
+        self.assertEqual(len(gdelt.editions(latest,slots)),8)
 
     def test_gkg_failure_is_not_a_gap(self):
         import shutil
@@ -339,26 +369,28 @@ class Reports(unittest.TestCase):
         fields=gdelt.files(INDEX)['export'].read_text().splitlines()[0].split('\t')
         path=self.out/'slot'
         expected=Counter()
-        state=None
         start=NOW-95*gdelt.SLOT
+        state=dict(last_slot=gdelt.slot_name(start-gdelt.SLOT))
         for step in range(96):
             now=start+step*gdelt.SLOT
             stamp=gdelt.slot_name(now)
             fields[59]=stamp
             with path.open('w') as out:
                 for n in range(1500):
-                    key='R%03d'%int(653*rng.random()**2)
+                    # Three coded events from one article are one report.
+                    if n%3==0:
+                        key='R%03d'%int(653*rng.random()**2)
+                        fields[54]=key
+                        fields[60]=f'https://host{n%8}.example.org/{key}/{step}/{n}'
                     fields[0]=str(step*1500+n)
-                    fields[54]=key
-                    fields[32]='2' if n%3==0 else '1'
-                    fields[60]=f'https://host{n%8}.example.org/{key}/{step}/{n}'
+                    fields[32]='1'
                     out.write('\t'.join(fields)+'\n')
                     if n%3==0:
                         expected[key]+=1
             state=gdelt.advance(path,now,state,dict(last_slot=stamp,gap_slots=[]),[])
             doc=gdelt.display(state)
             self.assertEqual(doc['slots_observed'],step+1)
-            self.assertEqual(doc['multi_source_events'],sum(expected.values()))
+            self.assertEqual(doc['reports'],sum(expected.values()))
             self.assertEqual({k:v[0] for k,v in doc['region_totals'].items()},expected)
             self.assertLessEqual(len(s.encode(doc))+1,300000)
             self.assertEqual(len(doc['events']),min(150,len(expected)))
@@ -377,7 +409,7 @@ class Reports(unittest.TestCase):
             gap_slots=[gdelt.slot_name(end-i*gdelt.SLOT) for i in range(4)]),[])
         doc=gdelt.display(state)
         self.assertEqual(doc['slots_observed'],92)
-        self.assertEqual(doc['multi_source_events'],92*500)
+        self.assertEqual(doc['reports'],92*500)
         self.assertIsNone(doc['events'][0]['trend'][-1])
 
     def test_link_shedding(self):
@@ -417,7 +449,7 @@ class Reports(unittest.TestCase):
         self.assertTrue(all(len(item[3])==200 for group in state['links'].values() for item in group))
         self.assertGreater(length,1500000)
         self.assertLessEqual(length,gdelt.STATE_CAP)
-        self.assertEqual(gdelt.display(state,table)['multi_source_events'],36000)
+        self.assertEqual(gdelt.display(state,table)['reports'],36000)
         print('Heavy state bytes:',length)
 
     def test_interrupted_publication(self):

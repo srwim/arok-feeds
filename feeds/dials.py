@@ -54,7 +54,7 @@ def observe(docs, now, *, daily=False):
             values["violence"] = doc["violence_events"]
             if doc["total_events"]:
                 values["share"] = 100*doc["conflict_events"]/doc["total_events"]
-            values["conflict"] = doc["multi_source_events"]
+            values["conflict"] = doc["reports"]
             regions = doc["region_totals"]
         elif key == "firms":
             values[key] = doc["total_detections"]

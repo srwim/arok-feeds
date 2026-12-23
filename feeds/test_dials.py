@@ -106,7 +106,7 @@ class Dials(unittest.TestCase):
         conflict['omitted_regions']=1
         conflict['region_totals']['TRIMMED']=[12,6]
         values,regions=d.observe(self.docs,NOW)
-        self.assertEqual(values['conflict'],conflict['multi_source_events'])
+        self.assertEqual(values['conflict'],conflict['reports'])
         self.assertEqual(regions['TRIMMED'],[12,6])
         old={'2026-12-19':dict(values={},regions={'TRACKED':[8,2]})}
         for slots in (91,92):

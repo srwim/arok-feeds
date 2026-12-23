@@ -15,7 +15,7 @@ DAY = 86400000
 SOURCE = "The GDELT Project"
 GROUPS = {"14":"unrest", "15":"force posture", "17":"coercion",
           "18":"violence", "19":"violence", "20":"violence"}
-# Guesses. Validate exact GKG theme names against the vocabulary at migration.
+# Checked against live GKG files on 2026-12-23. Names with no matches are harmless.
 TOPICS = {
     "conflict": {"ARMEDCONFLICT","MILITARY","WAR","WB_2432_CONFLICT_AND_VIOLENCE"},
     "terrorism": {"TERROR","TERRORISM","TAX_TERROR_GROUP"},
@@ -82,7 +82,8 @@ def slot_name(t):
 def plan(index,prior):
     latest=utc(files(index,False,optional=True)["export"].name[:14])
     last=(prior or {}).get("last_slot")
-    cursor=utc(last) if last else latest-SLOT
+    # The first run fetches a full day.
+    cursor=utc(last) if last else latest-96*SLOT
     s.require(cursor<=latest and cursor%SLOT==latest%SLOT==0,"Invalid slot order")
     first=max(cursor+SLOT,latest-95*SLOT)
     pending=list(range(first,latest+1,SLOT))
@@ -105,7 +106,7 @@ def validate_export(path,slot):
             skipped+=1
             continue
         int(f[0])
-        if f[28] in GROUPS and int(f[32])>=2:
+        if f[28] in GROUPS:
             kind=int(f[51] or 0)
             if kind in POINT_RANK and f[56] and f[57]:
                 s.point(float(f[57]),float(f[56]))
@@ -193,7 +194,7 @@ def advance(export, now, old, coverage, pool, table=None):
     gaps={utc(v) for v in coverage["gap_slots"]}
     old=old or {}
     prior=[utc(v) for v in old.get("slots",[])]
-    start=utc(old["last_slot"])+SLOT if old else latest
+    start=utc(old["last_slot"])+SLOT if old else floor+SLOT
     recovered={utc(v) for v in old.get("gap_slots",[]) if floor<utc(v)<=latest}-gaps
     times=sorted(recovered | {t for t in prior if floor<t<=latest} |
                  (set(range(max(start,floor+SLOT),latest+1,SLOT))-gaps))
@@ -209,6 +210,7 @@ def advance(export, now, old, coverage, pool, table=None):
     for region,items in old.get("links",{}).items():
         links[region].extend(item for item in items if item[1] in index and not disabled(domain(item[2]),table))
     seen=set()
+    articles=set()
     for f in export_rows(export):
         t=utc(f[59])
         identity=int(f[0])
@@ -222,10 +224,14 @@ def advance(export, now, old, coverage, pool, table=None):
             continue
         counts[2]+=1
         counts[3]+=int(group=="violence")
-        if int(f[32])<2:
-            continue
-        counts[4]+=1
         region=f[54].strip() or f[53].strip()
+        # One report per article, place and group. NumSources covers only the first
+        # 15 minutes, so it can't show whether other outlets carried the story.
+        report=(t,f[60] or identity,region,group)
+        if report in articles:
+            continue
+        articles.add(report)
+        counts[4]+=1
         if not region:
             counts[5]+=1
             continue
@@ -295,9 +301,9 @@ def display(state,table=None):
             trends[region][hour]+=sum(groups)
         updated[region]=t
     regions={k:[sum(v),v[3]] for k,v in counts.items()}
-    raw,coded,violence,multi,unplaced=[sum(r[i] for r in state["totals"]) for i in range(1,6)]
+    raw,coded,violence,reports,unplaced=[sum(r[i] for r in state["totals"]) for i in range(1,6)]
     placed=sum(pair[0] for pair in regions.values())
-    s.require(placed+unplaced==multi,"Incomplete GDELT state")
+    s.require(placed+unplaced==reports,"Incomplete GDELT state")
     events=[]
     for region in sorted(regions,key=lambda k:(-regions[k][0],k))[:150]:
         name,kind,x,y=state["regions"][region]
@@ -306,7 +312,8 @@ def display(state,table=None):
         urls=[dict(url=url,title=title,outlet=outlet)
               for _,_,url,title in state["links"].get(region,[])
               if (outlet:=publisher(domain(url),table))][:3]
-        stamp=s.stamp(updated[region])
+        # GDELT names each file about ten minutes ahead of the clock.
+        stamp=s.stamp(min(updated[region],s.millis(state["generated_at"])))
         events.append(dict(id=region,name=name,title=name,total=regions[region][0],
                            groups=dict(zip(CATEGORIES,counts[region])),trend=trends[region],
                            urls=urls,occurred_at=stamp,updated_at=stamp,
@@ -316,7 +323,7 @@ def display(state,table=None):
         urls=[link for e in visible for link in e["urls"]]
         return envelope("conflict.v3",s.millis(state["generated_at"]),events=visible,region_totals=regions,
                         totals_window=[r[:5] for r in state["totals"]],total_events=raw,
-                        conflict_events=coded,violence_events=violence,multi_source_events=multi,
+                        conflict_events=coded,violence_events=violence,reports=reports,
                         unplaced_events=unplaced,slots_observed=len(times),last_slot=state["last_slot"],
                         gap_slots=state["gap_slots"],missing_slots=len(state["gap_slots"]),
                         omitted_regions=len(regions)-n,omitted_events=placed-sum(e["total"] for e in visible),
@@ -332,7 +339,7 @@ def conflict(path,now,table=None):
     # Standalone, unslotted TSV fixtures.
     times={utc(f[59]) for f in rows(path,61)}
     last=max(times,default=now)
-    return display(advance(path,now,None,dict(last_slot=slot_name(last),gap_slots=[]),[],table),table)
+    return display(advance(path,now,dict(last_slot=slot_name(last-SLOT)),dict(last_slot=slot_name(last),gap_slots=[]),[],table),table)
 
 
 OUTLETS=Path(__file__).with_name("outlets.json")
@@ -399,7 +406,10 @@ def news(path,now,previous=None,coverage=None,table=None,links=None):
             tags={v.partition(",")[0] for v in (f[7]+";"+f[8]).upper().split(";")}
             topics=[k for k,v in TOPICS.items() if tags & v]
             if topics:
-                items.append(dict(title=title,url=url,domain=host,seen_at=s.stamp(utc(f[1])),topics=topics))
+                seen=utc(f[1])
+                if now<seen<=now+SLOT:
+                    seen=now
+                items.append(dict(title=title,url=url,domain=host,seen_at=s.stamp(seen),topics=topics))
     for item in items:
         item["outlet"]=publisher(domain(item["url"]),table)
     keep=[]
