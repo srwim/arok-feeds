@@ -1,0 +1,30 @@
+[
+  {
+    "OBJECT_NAME": "Synthetic station 99001",
+    "NORAD_CAT_ID": 99001,
+    "EPOCH": "2026-12-21T00:00:00Z",
+    "INCLINATION": 51.6,
+    "MEAN_MOTION": 15.5,
+    "MEAN_ANOMALY": 1,
+    "ECCENTRICITY": 0.0003,
+    "RA_OF_ASC_NODE": 79,
+    "ARG_OF_PERICENTER": 43,
+    "BSTAR": 0.0001,
+    "MEAN_MOTION_DOT": 0.0001,
+    "MEAN_MOTION_DDOT": 0
+  },
+  {
+    "OBJECT_NAME": "Synthetic station 99002",
+    "NORAD_CAT_ID": 99002,
+    "EPOCH": "2026-12-21T00:23:00Z",
+    "INCLINATION": 97,
+    "MEAN_MOTION": 15.5,
+    "MEAN_ANOMALY": 2,
+    "ECCENTRICITY": 0.0003,
+    "RA_OF_ASC_NODE": 79,
+    "ARG_OF_PERICENTER": 43,
+    "BSTAR": 0.0001,
+    "MEAN_MOTION_DOT": 0.0001,
+    "MEAN_MOTION_DDOT": 0
+  }
+]

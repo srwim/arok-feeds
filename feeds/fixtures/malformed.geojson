@@ -1,0 +1,31 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "generated": 1767225600000,
+    "status": 200,
+    "count": 1,
+    "title": "Synthetic GeoJSON fixture"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "bad",
+      "properties": {
+        "mag": "invalid",
+        "place": "Synthetic fixture bad",
+        "time": 1767225515000,
+        "updated": 1767225590000,
+        "status": "reviewed",
+        "type": "earthquake"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -120,
+          35,
+          9
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "title": "Synthetic KEV",
+  "count": 4,
+  "dateReleased": "2026-12-21T01:00:00Z",
+  "vulnerabilities": [
+    {
+      "cveID": "CVE-2099-90000",
+      "vendorProject": "Synthetic vendor",
+      "product": "Fixture 0",
+      "vulnerabilityName": "Synthetic catalog entry 0",
+      "dateAdded": "2026-12-04",
+      "shortDescription": "Synthetic test only",
+      "requiredAction": "Apply vendor guidance",
+      "dueDate": "2027-01-12",
+      "knownRansomwareCampaignUse": "Unknown"
+    },
+    {
+      "cveID": "CVE-2099-90001",
+      "vendorProject": "Synthetic vendor",
+      "product": "Fixture 1",
+      "vulnerabilityName": "Synthetic catalog entry 1",
+      "dateAdded": "2026-12-20",
+      "shortDescription": "Synthetic test only",
+      "requiredAction": "Apply vendor guidance",
+      "dueDate": "2027-01-12",
+      "knownRansomwareCampaignUse": "Known"
+    },
+    {
+      "cveID": "CVE-2099-90002",
+      "vendorProject": "Synthetic vendor",
+      "product": "Fixture 2",
+      "vulnerabilityName": "Synthetic catalog entry 2",
+      "dateAdded": "2026-11-21",
+      "shortDescription": "Synthetic test only",
+      "requiredAction": "Apply vendor guidance",
+      "dueDate": "2027-01-12",
+      "knownRansomwareCampaignUse": "Unknown"
+    },
+    {
+      "cveID": "CVE-2099-90003",
+      "vendorProject": "Synthetic vendor",
+      "product": "Fixture 3",
+      "vulnerabilityName": "Synthetic catalog entry 3",
+      "dateAdded": "2026-12-16",
+      "shortDescription": "Synthetic test only",
+      "requiredAction": "Apply vendor guidance",
+      "dueDate": "2027-01-12",
+      "knownRansomwareCampaignUse": "Unknown"
+    }
+  ]
+}

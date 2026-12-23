@@ -1,0 +1,95 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "https://api.weather.gov/alerts/synthetic1",
+      "geometry": null,
+      "properties": {
+        "id": "synthetic1",
+        "event": "Synthetic flood watch",
+        "severity": "Severe",
+        "urgency": "Expected",
+        "areaDesc": "Synthetic coastal area",
+        "effective": "2026-12-21T00:00:00Z",
+        "sent": "2026-12-21T00:05:00Z",
+        "expires": "2026-12-21T03:00:00Z"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "https://api.weather.gov/alerts/synthetic1",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -89,
+              29
+            ],
+            [
+              -88,
+              29.004
+            ],
+            [
+              -87,
+              29
+            ],
+            [
+              -87,
+              31
+            ],
+            [
+              -89,
+              31
+            ],
+            [
+              -89,
+              29
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "synthetic1",
+        "event": "Synthetic flood watch",
+        "severity": "Severe",
+        "urgency": "Expected",
+        "areaDesc": "Synthetic coastal area",
+        "effective": "2026-12-21T00:00:00Z",
+        "sent": "2026-12-21T01:01:00Z",
+        "expires": "2026-12-21T04:00:00Z"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "https://api.weather.gov/alerts/synthetic2",
+      "geometry": null,
+      "properties": {
+        "id": "synthetic2",
+        "event": "Synthetic flood watch",
+        "severity": "Severe",
+        "urgency": "Expected",
+        "areaDesc": "Synthetic coastal area",
+        "effective": "2026-12-21T00:00:00Z",
+        "sent": "2026-12-21T01:10:00Z",
+        "expires": "2026-12-21T05:00:00Z"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "https://api.weather.gov/alerts/synthetic3",
+      "geometry": null,
+      "properties": {
+        "id": "synthetic3",
+        "event": "Synthetic flood watch",
+        "severity": "Severe",
+        "urgency": "Expected",
+        "areaDesc": "Synthetic coastal area",
+        "effective": "2026-12-21T00:00:00Z",
+        "sent": "2026-12-21T00:00:00Z",
+        "expires": "2026-12-21T01:00:00Z"
+      }
+    }
+  ]
+}

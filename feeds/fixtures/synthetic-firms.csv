@@ -1,0 +1,6 @@
+latitude,longitude,acq_date,acq_time,frp,satellite
+-12.1,-58.1,2026-12-21,0111,22,synthetic
+-12.2,-58.3,2026-12-21,0114,17,synthetic
+-12.1,-58.1,2026-12-21,0111,22,synthetic
+-27.1,145.7,2026-12-21,0121,51,synthetic
+9.1,2.1,2026-12-21,0123,44,synthetic

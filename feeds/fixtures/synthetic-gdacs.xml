@@ -1,0 +1,21 @@
+<rss xmlns:gdacs="http://www.gdacs.org" xmlns:georss="http://www.georss.org/georss"><channel><title>Synthetic</title>
+<item><title>Synthetic Green flood</title><link>https://www.gdacs.org/report.aspx?eventid=1</link>
+<pubDate>2026-12-21T01:00:00Z</pubDate><gdacs:eventtype>FL</gdacs:eventtype><gdacs:eventid>1</gdacs:eventid>
+<gdacs:episodeid>0</gdacs:episodeid><gdacs:alertlevel>Green</gdacs:alertlevel><gdacs:country>Synthetic</gdacs:country>
+<gdacs:fromdate>2026-12-21T00:10:00Z</gdacs:fromdate><gdacs:todate>2026-12-21T02:00:00Z</gdacs:todate>
+<georss:point>27 88</georss:point></item>
+<item><title>Synthetic Orange flood</title><link>https://www.gdacs.org/report.aspx?eventid=2</link>
+<pubDate>2026-12-21T01:01:00Z</pubDate><gdacs:eventtype>FL</gdacs:eventtype><gdacs:eventid>2</gdacs:eventid>
+<gdacs:episodeid>1</gdacs:episodeid><gdacs:alertlevel>Orange</gdacs:alertlevel><gdacs:country>Synthetic</gdacs:country>
+<gdacs:fromdate>2026-12-21T00:10:00Z</gdacs:fromdate><gdacs:todate>2026-12-21T02:00:00Z</gdacs:todate>
+<georss:point>-22 34</georss:point></item>
+<item><title>Synthetic Green flood</title><link>https://www.gdacs.org/report.aspx?eventid=3</link>
+<pubDate>2026-12-21T01:02:00Z</pubDate><gdacs:eventtype>FL</gdacs:eventtype><gdacs:eventid>3</gdacs:eventid>
+<gdacs:episodeid>2</gdacs:episodeid><gdacs:alertlevel>Green</gdacs:alertlevel><gdacs:country>Synthetic</gdacs:country>
+<gdacs:fromdate>2026-12-21T00:10:00Z</gdacs:fromdate><gdacs:todate>2026-12-21T02:00:00Z</gdacs:todate>
+<georss:point>50 6</georss:point></item>
+<item><title>Synthetic Red flood</title><link>https://www.gdacs.org/report.aspx?eventid=1</link>
+<pubDate>2026-12-21T01:03:00Z</pubDate><gdacs:eventtype>FL</gdacs:eventtype><gdacs:eventid>1</gdacs:eventid>
+<gdacs:episodeid>3</gdacs:episodeid><gdacs:alertlevel>Red</gdacs:alertlevel><gdacs:country>Synthetic</gdacs:country>
+<gdacs:fromdate>2026-12-21T00:10:00Z</gdacs:fromdate><gdacs:todate>2026-12-21T02:00:00Z</gdacs:todate>
+<georss:point>27 88</georss:point></item></channel></rss>

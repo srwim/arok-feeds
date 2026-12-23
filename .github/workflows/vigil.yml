@@ -1,0 +1,575 @@
+# Offline draft. Leave outside .github/workflows until the approved migration.
+name: Vigil snapshots
+'on':
+  workflow_dispatch:
+    inputs:
+      collector:
+        description: Collector to run on the default branch
+        required: true
+        type: choice
+        options:
+          - earthquakes
+          - firms
+          - nws
+          - gdacs
+          - eonet
+          - celestrak
+          - close-approaches
+          - gdelt
+          - kev
+          - dials
+      reset:
+        description: Start the named collector file over (manual recovery only)
+        type: choice
+        default: none
+        options: [none, gdelt-state.json, history.json]
+  push:
+    paths: ['feeds/**']
+  pull_request:
+    paths: ['feeds/**']
+  schedule:
+    - cron: '3,13,23,33,43,53 * * * *'
+    - cron: '7,37 * * * *'
+    - cron: '*/5 * * * *'
+    - cron: '4,14,24,34,44,54 * * * *'
+    - cron: '11 * * * *'
+    - cron: '17 */6 * * *'
+    - cron: '31 2 * * *'
+    - cron: '2,17,32,47 * * * *'
+    - cron: '23 */4 * * *'
+    - cron: '41 * * * *'
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Offline fixture tests
+        run: python -B -m unittest discover -s feeds -v
+  earthquakes:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      ((github.event_name == 'workflow_dispatch' && inputs.collector == 'earthquakes') ||
+       (github.event_name == 'schedule' && vars.VIGIL_ENABLED == 'true' && github.event.schedule == '3,13,23,33,43,53 * * * *'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: vigil-earthquakes-${{ github.ref }}
+      cancel-in-progress: false
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Fetch and validate earthquakes
+        shell: bash
+        run: |
+          set -euo pipefail
+          input="$RUNNER_TEMP/input"
+          curl --fail --silent --proto '=https' --max-time 60 --output "$input" "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson"
+          python -B feeds/usgs.py "$input" --minimum 4.5 --require-fresh --output "$RUNNER_TEMP/earthquakes.json"
+      - name: Publish by explicit FTPS using the Straylight deployment pattern
+        shell: bash
+        env:
+          FTPS_HOST: ${{ secrets.AROK_FTPS_HOST }}
+          FTPS_TLS_NAME: gator3265.hostgator.com
+          FTPS_USER: ${{ secrets.AROK_FTPS_USER }}
+          FTPS_PASSWORD: ${{ secrets.AROK_FTPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # The account must be restricted to the dedicated feed directory.
+          [[ "$FTPS_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          : "${FTPS_USER:?}" "${FTPS_PASSWORD:?}"
+          curl --fail --silent --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --show-error --output /dev/null "ftp://$FTPS_TLS_NAME/.arok-feeds-root"
+          temporary=".earthquakes-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tmp"
+          curl --fail --silent --show-error --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 \
+            --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --upload-file "$RUNNER_TEMP/earthquakes.json" \
+            --quote "-RNFR $temporary" --quote "-RNTO earthquakes.json" \
+            "ftp://$FTPS_TLS_NAME/$temporary"
+
+  firms:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      ((github.event_name == 'workflow_dispatch' && inputs.collector == 'firms') ||
+       (github.event_name == 'schedule' && vars.VIGIL_ENABLED == 'true' && github.event.schedule == '7,37 * * * *'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: vigil-firms-${{ github.ref }}
+      cancel-in-progress: false
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Fetch and validate firms
+        shell: bash
+        env:
+          FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
+        run: |
+          set -euo pipefail
+          input="$RUNNER_TEMP/input"
+          : "${FIRMS_MAP_KEY:?}"
+          curl --fail --silent --proto '=https' --max-time 60 --output "$input" "https://firms.modaps.eosdis.nasa.gov/api/area/csv/$FIRMS_MAP_KEY/VIIRS_NOAA20_NRT/-180,-90,180,90/1"
+          python -B feeds/firms.py "$input" --generated "$(date +%s000)" --require-fresh --output "$RUNNER_TEMP/firms.json"
+      - name: Publish by explicit FTPS using the Straylight deployment pattern
+        shell: bash
+        env:
+          FTPS_HOST: ${{ secrets.AROK_FTPS_HOST }}
+          FTPS_TLS_NAME: gator3265.hostgator.com
+          FTPS_USER: ${{ secrets.AROK_FTPS_USER }}
+          FTPS_PASSWORD: ${{ secrets.AROK_FTPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # The account must be restricted to the dedicated feed directory.
+          [[ "$FTPS_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          : "${FTPS_USER:?}" "${FTPS_PASSWORD:?}"
+          curl --fail --silent --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --show-error --output /dev/null "ftp://$FTPS_TLS_NAME/.arok-feeds-root"
+          temporary=".firms-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tmp"
+          curl --fail --silent --show-error --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 \
+            --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --upload-file "$RUNNER_TEMP/firms.json" \
+            --quote "-RNFR $temporary" --quote "-RNTO firms.json" \
+            "ftp://$FTPS_TLS_NAME/$temporary"
+
+  nws:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      ((github.event_name == 'workflow_dispatch' && inputs.collector == 'nws') ||
+       (github.event_name == 'schedule' && vars.VIGIL_ENABLED == 'true' && github.event.schedule == '*/5 * * * *'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: vigil-nws-${{ github.ref }}
+      cancel-in-progress: false
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Fetch and validate nws
+        shell: bash
+        env:
+          NWS_USER_AGENT: ${{ vars.NWS_USER_AGENT }}
+        run: |
+          set -euo pipefail
+          input="$RUNNER_TEMP/input"
+          [[ "$NWS_USER_AGENT" =~ [^[:space:]] ]]
+          curl --fail --silent --proto '=https' --max-time 60 --user-agent "$NWS_USER_AGENT" --output "$input" "https://api.weather.gov/alerts/active" || { sleep 5; curl --fail --silent --proto '=https' --max-time 60 --user-agent "$NWS_USER_AGENT" --output "$input" "https://api.weather.gov/alerts/active"; }
+          python -B feeds/nws.py "$input" --generated "$(date +%s000)" --require-fresh --output "$RUNNER_TEMP/nws.json"
+      - name: Publish by explicit FTPS using the Straylight deployment pattern
+        shell: bash
+        env:
+          FTPS_HOST: ${{ secrets.AROK_FTPS_HOST }}
+          FTPS_TLS_NAME: gator3265.hostgator.com
+          FTPS_USER: ${{ secrets.AROK_FTPS_USER }}
+          FTPS_PASSWORD: ${{ secrets.AROK_FTPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # The account must be restricted to the dedicated feed directory.
+          [[ "$FTPS_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          : "${FTPS_USER:?}" "${FTPS_PASSWORD:?}"
+          curl --fail --silent --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --show-error --output /dev/null "ftp://$FTPS_TLS_NAME/.arok-feeds-root"
+          temporary=".nws-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tmp"
+          curl --fail --silent --show-error --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 \
+            --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --upload-file "$RUNNER_TEMP/nws.json" \
+            --quote "-RNFR $temporary" --quote "-RNTO nws.json" \
+            "ftp://$FTPS_TLS_NAME/$temporary"
+
+  gdacs:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      ((github.event_name == 'workflow_dispatch' && inputs.collector == 'gdacs') ||
+       (github.event_name == 'schedule' && vars.VIGIL_ENABLED == 'true' && github.event.schedule == '4,14,24,34,44,54 * * * *'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: vigil-gdacs-${{ github.ref }}
+      cancel-in-progress: false
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Fetch and validate gdacs
+        shell: bash
+        run: |
+          set -euo pipefail
+          input="$RUNNER_TEMP/input"
+          curl --fail --silent --proto '=https' --max-time 60 --output "$input" "https://www.gdacs.org/xml/rss_7d.xml"
+          python -B feeds/gdacs.py "$input" --generated "$(date +%s000)" --require-fresh --output "$RUNNER_TEMP/gdacs.json"
+      - name: Publish by explicit FTPS using the Straylight deployment pattern
+        shell: bash
+        env:
+          FTPS_HOST: ${{ secrets.AROK_FTPS_HOST }}
+          FTPS_TLS_NAME: gator3265.hostgator.com
+          FTPS_USER: ${{ secrets.AROK_FTPS_USER }}
+          FTPS_PASSWORD: ${{ secrets.AROK_FTPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # The account must be restricted to the dedicated feed directory.
+          [[ "$FTPS_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          : "${FTPS_USER:?}" "${FTPS_PASSWORD:?}"
+          curl --fail --silent --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --show-error --output /dev/null "ftp://$FTPS_TLS_NAME/.arok-feeds-root"
+          temporary=".gdacs-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tmp"
+          curl --fail --silent --show-error --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 \
+            --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --upload-file "$RUNNER_TEMP/gdacs.json" \
+            --quote "-RNFR $temporary" --quote "-RNTO gdacs.json" \
+            "ftp://$FTPS_TLS_NAME/$temporary"
+
+  eonet:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      ((github.event_name == 'workflow_dispatch' && inputs.collector == 'eonet') ||
+       (github.event_name == 'schedule' && vars.VIGIL_ENABLED == 'true' && github.event.schedule == '11 * * * *'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: vigil-eonet-${{ github.ref }}
+      cancel-in-progress: false
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Fetch and validate eonet
+        shell: bash
+        run: |
+          set -euo pipefail
+          input="$RUNNER_TEMP/input"
+          curl --fail --silent --proto '=https' --max-time 60 --output "$input" "https://eonet.gsfc.nasa.gov/api/v3/events?status=open"
+          python -B feeds/eonet.py "$input" --generated "$(date +%s000)" --require-fresh --output "$RUNNER_TEMP/eonet.json"
+      - name: Publish by explicit FTPS using the Straylight deployment pattern
+        shell: bash
+        env:
+          FTPS_HOST: ${{ secrets.AROK_FTPS_HOST }}
+          FTPS_TLS_NAME: gator3265.hostgator.com
+          FTPS_USER: ${{ secrets.AROK_FTPS_USER }}
+          FTPS_PASSWORD: ${{ secrets.AROK_FTPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # The account must be restricted to the dedicated feed directory.
+          [[ "$FTPS_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          : "${FTPS_USER:?}" "${FTPS_PASSWORD:?}"
+          curl --fail --silent --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --show-error --output /dev/null "ftp://$FTPS_TLS_NAME/.arok-feeds-root"
+          temporary=".eonet-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tmp"
+          curl --fail --silent --show-error --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 \
+            --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --upload-file "$RUNNER_TEMP/eonet.json" \
+            --quote "-RNFR $temporary" --quote "-RNTO eonet.json" \
+            "ftp://$FTPS_TLS_NAME/$temporary"
+
+  celestrak:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      ((github.event_name == 'workflow_dispatch' && inputs.collector == 'celestrak') ||
+       (github.event_name == 'schedule' && vars.VIGIL_ENABLED == 'true' && github.event.schedule == '17 */6 * * *'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: vigil-celestrak-${{ github.ref }}
+      cancel-in-progress: false
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Fetch and validate celestrak
+        shell: bash
+        run: |
+          set -euo pipefail
+          input="$RUNNER_TEMP/input"
+          mkdir "$input"
+          for group in stations visual; do
+            curl --fail --silent --proto '=https' --max-time 60 --output "$input/$group.json" "https://celestrak.org/NORAD/elements/gp.php?GROUP=$group&FORMAT=JSON"
+          done
+          python -B feeds/celestrak.py "$input" --generated "$(date +%s000)" --require-fresh --output "$RUNNER_TEMP/celestrak.json"
+      - name: Publish by explicit FTPS using the Straylight deployment pattern
+        shell: bash
+        env:
+          FTPS_HOST: ${{ secrets.AROK_FTPS_HOST }}
+          FTPS_TLS_NAME: gator3265.hostgator.com
+          FTPS_USER: ${{ secrets.AROK_FTPS_USER }}
+          FTPS_PASSWORD: ${{ secrets.AROK_FTPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # The account must be restricted to the dedicated feed directory.
+          [[ "$FTPS_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          : "${FTPS_USER:?}" "${FTPS_PASSWORD:?}"
+          curl --fail --silent --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --show-error --output /dev/null "ftp://$FTPS_TLS_NAME/.arok-feeds-root"
+          temporary=".celestrak-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tmp"
+          curl --fail --silent --show-error --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 \
+            --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --upload-file "$RUNNER_TEMP/celestrak.json" \
+            --quote "-RNFR $temporary" --quote "-RNTO celestrak.json" \
+            "ftp://$FTPS_TLS_NAME/$temporary"
+  close-approaches:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      ((github.event_name == 'workflow_dispatch' && inputs.collector == 'close-approaches') ||
+       (github.event_name == 'schedule' && vars.VIGIL_ENABLED == 'true' && github.event.schedule == '31 2 * * *'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: vigil-close-approaches-${{ github.ref }}
+      cancel-in-progress: false
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Fetch and validate close-approaches
+        shell: bash
+        run: |
+          set -euo pipefail
+          input="$RUNNER_TEMP/cneos"
+          mkdir "$input"
+          curl --fail --silent --proto '=https' --max-time 90 --output "$input/cad.json" 'https://ssd-api.jpl.nasa.gov/cad.api?date-min=now&date-max=%2B60&dist-max=20LD&diameter=true&fullname=true'
+          curl --fail --silent --proto '=https' --max-time 90 --output "$input/sentry.json" 'https://ssd-api.jpl.nasa.gov/sentry.api'
+          python -B feeds/cneos.py "$input" --generated "$(date +%s000)" --require-fresh --output "$RUNNER_TEMP/close-approaches.json"
+      - name: Publish by explicit FTPS using the Straylight deployment pattern
+        shell: bash
+        env:
+          FTPS_HOST: ${{ secrets.AROK_FTPS_HOST }}
+          FTPS_TLS_NAME: gator3265.hostgator.com
+          FTPS_USER: ${{ secrets.AROK_FTPS_USER }}
+          FTPS_PASSWORD: ${{ secrets.AROK_FTPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # The account must be restricted to the dedicated feed directory.
+          [[ "$FTPS_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          : "${FTPS_USER:?}" "${FTPS_PASSWORD:?}"
+          curl --fail --silent --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --show-error --output /dev/null "ftp://$FTPS_TLS_NAME/.arok-feeds-root"
+          temporary=".close-approaches-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tmp"
+          curl --fail --silent --show-error --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 \
+            --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --upload-file "$RUNNER_TEMP/close-approaches.json" \
+            --quote "-RNFR $temporary" --quote "-RNTO close-approaches.json" \
+            "ftp://$FTPS_TLS_NAME/$temporary"
+  gdelt:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      ((github.event_name == 'workflow_dispatch' && inputs.collector == 'gdelt') ||
+       (github.event_name == 'schedule' && vars.VIGIL_ENABLED == 'true' && github.event.schedule == '2,17,32,47 * * * *'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: vigil-gdelt-${{ github.ref }}
+      cancel-in-progress: false
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Fetch and validate gdelt
+        env:
+          RESET: ${{ inputs.reset }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          prior="$RUNNER_TEMP/previous"
+          mkdir "$prior"
+          python -B feeds/prior.py "$prior" gdelt-state.json
+          args=()
+          if [[ -f "$prior/gdelt-state.json" ]]; then args=(--previous "$prior"); fi
+          url=https://data.gdeltproject.org/gdeltv2
+          curl --fail --silent --proto '=https' --max-time 60 --output "$RUNNER_TEMP/lastupdate.txt" "$url/lastupdate.txt"
+          generated="$(date +%s000)"
+          args=("$RUNNER_TEMP/lastupdate.txt" "${args[@]}" --output "$RUNNER_TEMP" --generated "$generated")
+          python -B feeds/gdelt.py "${args[@]}" --plan > "$RUNNER_TEMP/slots"
+          # Counts first. Retry a timeout once and leave time for publication.
+          python -B feeds/export_download.py "$RUNNER_TEMP/slots"
+          # GKG is optional. Start with the newest edition and never expose partial files.
+          python -B feeds/gdelt.py "${args[@]}" --gkg-plan > "$RUNNER_TEMP/editions"
+          while read -r slot; do
+            [[ "$slot" =~ ^[0-9]{14}$ ]]
+            if (( SECONDS >= 1500 )); then break; fi
+            if [[ -f "$RUNNER_TEMP/$slot.404" ]]; then continue; fi
+            name="$slot.gkg.csv.zip"
+            if status=$(curl --silent --show-error --proto '=https' --max-time 45 --output "$RUNNER_TEMP/$name.part" --write-out '%{http_code}' "$url/$name") && [[ "$status" == 200 ]]; then
+              mv "$RUNNER_TEMP/$name.part" "$RUNNER_TEMP/$name"
+            fi
+          done < "$RUNNER_TEMP/editions"
+          python -B feeds/gdelt.py "${args[@]}"
+      - name: Publish by explicit FTPS using the Straylight deployment pattern
+        shell: bash
+        env:
+          FTPS_HOST: ${{ secrets.AROK_FTPS_HOST }}
+          FTPS_TLS_NAME: gator3265.hostgator.com
+          FTPS_USER: ${{ secrets.AROK_FTPS_USER }}
+          FTPS_PASSWORD: ${{ secrets.AROK_FTPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # The account must be restricted to the dedicated feed directory.
+          [[ "$FTPS_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          : "${FTPS_USER:?}" "${FTPS_PASSWORD:?}"
+          curl --fail --silent --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --show-error --output /dev/null "ftp://$FTPS_TLS_NAME/.arok-feeds-root"
+          temporary=".outlets-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tmp"
+          curl --fail --silent --show-error --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 \
+            --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --upload-file "$RUNNER_TEMP/outlets.json" \
+            --quote "-RNFR $temporary" --quote "-RNTO outlets.json" \
+            "ftp://$FTPS_TLS_NAME/$temporary"
+
+          temporary=".conflict-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tmp"
+          curl --fail --silent --show-error --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 \
+            --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --upload-file "$RUNNER_TEMP/conflict.json" \
+            --quote "-RNFR $temporary" --quote "-RNTO conflict.json" \
+            "ftp://$FTPS_TLS_NAME/$temporary"
+
+          temporary=".news-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tmp"
+          curl --fail --silent --show-error --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 \
+            --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --upload-file "$RUNNER_TEMP/news.json" \
+            --quote "-RNFR $temporary" --quote "-RNTO news.json" \
+            "ftp://$FTPS_TLS_NAME/$temporary"
+
+          temporary=".gdelt-state-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tmp"
+          curl --fail --silent --show-error --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 \
+            --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --upload-file "$RUNNER_TEMP/gdelt-state.json" \
+            --quote "-RNFR $temporary" --quote "-RNTO gdelt-state.json" \
+            "ftp://$FTPS_TLS_NAME/$temporary"
+  kev:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      ((github.event_name == 'workflow_dispatch' && inputs.collector == 'kev') ||
+       (github.event_name == 'schedule' && vars.VIGIL_ENABLED == 'true' && github.event.schedule == '23 */4 * * *'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: vigil-kev-${{ github.ref }}
+      cancel-in-progress: false
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Fetch and validate kev
+        shell: bash
+        run: |
+          set -euo pipefail
+          prior="$RUNNER_TEMP/previous"
+          mkdir "$prior"
+          for key in kev; do
+            status=$(curl --silent --proto '=https' --max-time 45 --output "$prior/$key.json" --write-out '%{http_code}' "https://arok.ai/feeds/$key.json")
+            if [[ "$status" == 404 ]]; then
+              mv "$prior/$key.json" "$prior/$key.absent"
+            elif [[ "$status" != 200 ]]; then
+              exit 1
+            fi
+          done
+          if [[ -f "$prior/kev.json" ]]; then cp "$prior/kev.json" "$RUNNER_TEMP/kev.json"; fi
+          curl --fail --silent --proto '=https' --max-time 90 --output "$RUNNER_TEMP/catalog.json" https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+          python -B feeds/kev.py "$RUNNER_TEMP/catalog.json" --generated "$(date +%s000)" --require-fresh --output "$RUNNER_TEMP/kev.json"
+      - name: Publish by explicit FTPS using the Straylight deployment pattern
+        shell: bash
+        env:
+          FTPS_HOST: ${{ secrets.AROK_FTPS_HOST }}
+          FTPS_TLS_NAME: gator3265.hostgator.com
+          FTPS_USER: ${{ secrets.AROK_FTPS_USER }}
+          FTPS_PASSWORD: ${{ secrets.AROK_FTPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # The account must be restricted to the dedicated feed directory.
+          [[ "$FTPS_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          : "${FTPS_USER:?}" "${FTPS_PASSWORD:?}"
+          curl --fail --silent --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --show-error --output /dev/null "ftp://$FTPS_TLS_NAME/.arok-feeds-root"
+          temporary=".kev-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tmp"
+          curl --fail --silent --show-error --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 \
+            --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --upload-file "$RUNNER_TEMP/kev.json" \
+            --quote "-RNFR $temporary" --quote "-RNTO kev.json" \
+            "ftp://$FTPS_TLS_NAME/$temporary"
+
+  dials:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      ((github.event_name == 'workflow_dispatch' && inputs.collector == 'dials') ||
+       (github.event_name == 'schedule' && vars.VIGIL_ENABLED == 'true' && github.event.schedule == '41 * * * *'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: vigil-dials-${{ github.ref }}
+      cancel-in-progress: false
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Read published inputs and build hourly dials
+        env:
+          RESET: ${{ inputs.reset }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          inputs="$RUNNER_TEMP/inputs"
+          mkdir "$inputs"
+          for key in earthquakes firms nws gdacs eonet conflict; do
+            curl --fail --silent --proto '=https' --max-time 45 --output "$inputs/$key.json" "https://arok.ai/feeds/$key.json"
+          done
+          python -B feeds/prior.py "$inputs" history.json
+          python -B feeds/dials.py "$inputs" --previous "$inputs/history.json" --generated "$(date +%s000)" --output "$RUNNER_TEMP"
+      - name: Publish by explicit FTPS using the Straylight deployment pattern
+        shell: bash
+        env:
+          FTPS_HOST: ${{ secrets.AROK_FTPS_HOST }}
+          FTPS_TLS_NAME: gator3265.hostgator.com
+          FTPS_USER: ${{ secrets.AROK_FTPS_USER }}
+          FTPS_PASSWORD: ${{ secrets.AROK_FTPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # The account must be restricted to the dedicated feed directory.
+          [[ "$FTPS_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          : "${FTPS_USER:?}" "${FTPS_PASSWORD:?}"
+          curl --fail --silent --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --show-error --output /dev/null "ftp://$FTPS_TLS_NAME/.arok-feeds-root"
+          for key in history pulse tension; do
+            temporary=".$key-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tmp"
+            curl --fail --silent --show-error --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 \
+              --user "$FTPS_USER:$FTPS_PASSWORD" \
+              --upload-file "$RUNNER_TEMP/$key.json" \
+              --quote "-RNFR $temporary" --quote "-RNTO $key.json" \
+              "ftp://$FTPS_TLS_NAME/$temporary"
+          done

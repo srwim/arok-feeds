@@ -1,0 +1,53 @@
+{
+  "signature": {
+    "source": "Synthetic CAD"
+  },
+  "fields": [
+    "des",
+    "fullname",
+    "cd",
+    "dist",
+    "v_rel",
+    "h",
+    "diameter"
+  ],
+  "count": 4,
+  "data": [
+    [
+      "2026 SY1",
+      "Synthetic Aurora",
+      "2026-Dec-23 04:00",
+      "0.0018",
+      "12.3",
+      "23",
+      null
+    ],
+    [
+      "C/2026 SYN",
+      "Synthetic comet",
+      "2027-Jan-02 10:00",
+      "0.025",
+      "22.1",
+      "17",
+      "1.7"
+    ],
+    [
+      "2026 SY2",
+      "Synthetic Iris",
+      "2026-Dec-29 09:00",
+      "0.006",
+      "8.1",
+      "20",
+      "0.27"
+    ],
+    [
+      "2027 SY3",
+      "Synthetic Cedar",
+      "2027-Feb-02 18:00",
+      "0.042",
+      "16.3",
+      "21",
+      null
+    ]
+  ]
+}

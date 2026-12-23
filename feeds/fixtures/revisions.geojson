@@ -1,0 +1,211 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "generated": 1767225600000,
+    "status": 200,
+    "count": 10,
+    "title": "Synthetic GeoJSON fixture"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "a",
+      "properties": {
+        "mag": 4.5,
+        "place": "Synthetic fixture a",
+        "time": 1767225480000,
+        "updated": 1767225590000,
+        "status": "reviewed",
+        "type": "earthquake"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -120,
+          35,
+          9
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "b",
+      "properties": {
+        "mag": 4.1,
+        "place": "Synthetic fixture b",
+        "time": 1767225535000,
+        "updated": 1767225545000,
+        "status": "reviewed",
+        "type": "earthquake"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -120,
+          35,
+          9
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "b",
+      "properties": {
+        "mag": 5.1,
+        "place": "Synthetic fixture b",
+        "time": 1767225535000,
+        "updated": 1767225590000,
+        "status": "reviewed",
+        "type": "earthquake"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -120,
+          35,
+          9
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "c",
+      "properties": {
+        "mag": 4.2,
+        "place": "Synthetic fixture c",
+        "time": 1767225520000,
+        "updated": 1767225590000,
+        "status": "reviewed",
+        "type": "earthquake"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -120,
+          35,
+          9
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "c",
+      "properties": {
+        "mag": 6.1,
+        "place": "Synthetic fixture c",
+        "time": 1767225520000,
+        "updated": 1767225550000,
+        "status": "reviewed",
+        "type": "earthquake"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -120,
+          35,
+          9
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a",
+      "properties": {
+        "mag": 4.5,
+        "place": "Synthetic fixture a",
+        "time": 1767225480000,
+        "updated": 1767225590000,
+        "status": "reviewed",
+        "type": "earthquake"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -120,
+          35,
+          9
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d",
+      "properties": {
+        "mag": 5.6,
+        "place": "Synthetic fixture d",
+        "time": 1767225510000,
+        "updated": 1767225590000,
+        "status": "reviewed",
+        "type": "earthquake"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -120,
+          35,
+          9
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d",
+      "properties": {
+        "mag": 5.6,
+        "place": "Synthetic fixture d",
+        "time": 1767225510000,
+        "updated": 1767225599000,
+        "status": "deleted",
+        "type": "earthquake"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -120,
+          35,
+          9
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e",
+      "properties": {
+        "mag": 6,
+        "place": "Synthetic fixture e",
+        "time": 1767225495000,
+        "updated": 1767225598000,
+        "status": "retracted",
+        "type": "earthquake"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -120,
+          35,
+          9
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e",
+      "properties": {
+        "mag": 6,
+        "place": "Synthetic fixture e",
+        "time": 1767225495000,
+        "updated": 1767225580000,
+        "status": "reviewed",
+        "type": "earthquake"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -120,
+          35,
+          9
+        ]
+      }
+    }
+  ]
+}

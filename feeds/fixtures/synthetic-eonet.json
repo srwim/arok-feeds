@@ -1,0 +1,148 @@
+{
+  "events": [
+    {
+      "id": "synthetic1",
+      "title": "Synthetic volcanic activity",
+      "link": "https://eonet.gsfc.nasa.gov/api/v3/events/synthetic1",
+      "closed": null,
+      "categories": [
+        {
+          "id": "volcanoes",
+          "title": "Volcanoes"
+        }
+      ],
+      "sources": [
+        {
+          "id": "Synthetic USGS",
+          "url": "https://www.usgs.gov/"
+        }
+      ],
+      "geometry": [
+        {
+          "type": "Point",
+          "coordinates": [
+            15,
+            37
+          ],
+          "date": "2026-12-21T01:15:00Z"
+        },
+        {
+          "type": "Point",
+          "coordinates": [
+            14,
+            36
+          ],
+          "date": "2026-12-21T00:30:00Z"
+        }
+      ]
+    },
+    {
+      "id": "synthetic1",
+      "title": "Synthetic volcanic activity",
+      "link": "https://eonet.gsfc.nasa.gov/api/v3/events/synthetic1",
+      "closed": null,
+      "categories": [
+        {
+          "id": "volcanoes",
+          "title": "Volcanoes"
+        }
+      ],
+      "sources": [
+        {
+          "id": "Synthetic USGS",
+          "url": "https://www.usgs.gov/"
+        }
+      ],
+      "geometry": [
+        {
+          "type": "Point",
+          "coordinates": [
+            15,
+            37
+          ],
+          "date": "2026-12-21T01:15:00Z"
+        },
+        {
+          "type": "Point",
+          "coordinates": [
+            14,
+            36
+          ],
+          "date": "2026-12-21T00:30:00Z"
+        }
+      ]
+    },
+    {
+      "id": "synthetic2",
+      "title": "Synthetic volcanic activity",
+      "link": "https://eonet.gsfc.nasa.gov/api/v3/events/synthetic2",
+      "closed": "2026-12-21T01:44:00Z",
+      "categories": [
+        {
+          "id": "volcanoes",
+          "title": "Volcanoes"
+        }
+      ],
+      "sources": [
+        {
+          "id": "Synthetic USGS",
+          "url": "https://www.usgs.gov/"
+        }
+      ],
+      "geometry": [
+        {
+          "type": "Point",
+          "coordinates": [
+            15,
+            37
+          ],
+          "date": "2026-12-21T01:15:00Z"
+        },
+        {
+          "type": "Point",
+          "coordinates": [
+            14,
+            36
+          ],
+          "date": "2026-12-21T00:30:00Z"
+        }
+      ]
+    },
+    {
+      "id": "synthetic2",
+      "title": "Synthetic volcanic activity",
+      "link": "https://eonet.gsfc.nasa.gov/api/v3/events/synthetic2",
+      "closed": null,
+      "categories": [
+        {
+          "id": "volcanoes",
+          "title": "Volcanoes"
+        }
+      ],
+      "sources": [
+        {
+          "id": "Synthetic USGS",
+          "url": "https://www.usgs.gov/"
+        }
+      ],
+      "geometry": [
+        {
+          "type": "Point",
+          "coordinates": [
+            15,
+            37
+          ],
+          "date": "2026-12-21T01:15:00Z"
+        },
+        {
+          "type": "Point",
+          "coordinates": [
+            14,
+            36
+          ],
+          "date": "2026-12-21T00:30:00Z"
+        }
+      ]
+    }
+  ]
+}

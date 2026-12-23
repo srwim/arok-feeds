@@ -1,0 +1,514 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "generated": 1797818400000,
+    "count": 24,
+    "status": 200
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "synthetic0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -170,
+          52,
+          10
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Aleutian Islands",
+        "mag": 4.5,
+        "time": 1797817500000,
+        "updated": 1797817550000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic0"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          142,
+          38,
+          13
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Honshu",
+        "mag": 5.2,
+        "time": 1797816600000,
+        "updated": 1797816650000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic1"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -96,
+          16,
+          16
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Oaxaca",
+        "mag": 5.9,
+        "time": 1797815700000,
+        "updated": 1797815750000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121,
+          15,
+          19
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Luzon",
+        "mag": 6.6,
+        "time": 1797814800000,
+        "updated": 1797814850000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic3"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -70,
+          -25,
+          22
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Atacama",
+        "mag": 5.0,
+        "time": 1797813900000,
+        "updated": 1797813950000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100,
+          -2,
+          25
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Sumatra",
+        "mag": 5.7,
+        "time": 1797813000000,
+        "updated": 1797813050000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic5"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          178,
+          -18,
+          28
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Fiji",
+        "mag": 6.4,
+        "time": 1797812100000,
+        "updated": 1797812150000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -26,
+          -57,
+          31
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: South Sandwich",
+        "mag": 4.8,
+        "time": 1797811200000,
+        "updated": 1797811250000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic7"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -177,
+          -30,
+          34
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Kermadec",
+        "mag": 5.5,
+        "time": 1797810300000,
+        "updated": 1797810350000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic8"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          167,
+          -15,
+          37
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Vanuatu",
+        "mag": 6.2,
+        "time": 1797809400000,
+        "updated": 1797809450000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic9"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic10",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          159,
+          55,
+          40
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Kamchatka",
+        "mag": 4.6,
+        "time": 1797808500000,
+        "updated": 1797808550000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic10"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic11",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          145,
+          -6,
+          43
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Papua",
+        "mag": 5.3,
+        "time": 1797807600000,
+        "updated": 1797807650000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic11"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic12",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122,
+          38,
+          46
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: California",
+        "mag": 6.0,
+        "time": 1797806700000,
+        "updated": 1797806750000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic12"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic13",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -66,
+          18,
+          49
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Puerto Rico",
+        "mag": 6.7,
+        "time": 1797805800000,
+        "updated": 1797805850000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic13"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic14",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -19,
+          64,
+          52
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Iceland",
+        "mag": 5.1,
+        "time": 1797804900000,
+        "updated": 1797804950000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic14"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic15",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          26,
+          37,
+          55
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Aegean",
+        "mag": 5.8,
+        "time": 1797804000000,
+        "updated": 1797804050000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic15"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic16",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71,
+          36,
+          58
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Hindu Kush",
+        "mag": 6.5,
+        "time": 1797803100000,
+        "updated": 1797803150000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic16"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic17",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -174,
+          -20,
+          61
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Tonga",
+        "mag": 4.9,
+        "time": 1797802200000,
+        "updated": 1797802250000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic17"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic18",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          173,
+          -42,
+          64
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: New Zealand",
+        "mag": 5.6,
+        "time": 1797801300000,
+        "updated": 1797801350000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic18"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic19",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          36,
+          -3,
+          67
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Rift Valley",
+        "mag": 6.3,
+        "time": 1797800400000,
+        "updated": 1797800450000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic19"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic20",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75,
+          -12,
+          70
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Peru",
+        "mag": 4.7,
+        "time": 1797799500000,
+        "updated": 1797799550000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic20"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic21",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -113,
+          27,
+          73
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Baja",
+        "mag": 4.4,
+        "time": 1797798600000,
+        "updated": 1797798650000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic21"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -170,
+          52,
+          10
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "reviewed",
+        "place": "Synthetic: Aleutian Islands",
+        "mag": 6.8,
+        "time": 1797817500000,
+        "updated": 1797818399000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic0"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synthetic20",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75,
+          -12,
+          70
+        ]
+      },
+      "properties": {
+        "type": "earthquake",
+        "status": "deleted",
+        "place": "Synthetic: Peru",
+        "mag": 4.7,
+        "time": 1797799500000,
+        "updated": 1797818399000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/synthetic20"
+      }
+    }
+  ]
+}
