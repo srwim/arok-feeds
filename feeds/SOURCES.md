@@ -83,10 +83,10 @@ Checked by Claude on 2026-12-20 for the Vigil spec (vigil/SPEC.md). An adapter m
 - Not geolocated: panel only, not a map layer.
 
 ### YouTube Data API (Vigil: Watch live)
-- Use: once an hour, find the main live stream of Sky News and LiveNOW from FOX. Their channel addresses fail because they run several streams at once. Every other channel works without it.
-- Endpoints: `search.list` (one call per channel) and `videos.list` (one call). Search has its own limit of 100 calls a day; this uses 48.
+- Use: every two hours, find the main live stream of Sky News and LiveNOW from FOX. Their channel addresses fail because they run several streams at once. Every other channel works without it.
+- Endpoints: `search.list` (one call per channel) and `videos.list` (one call). Search has its own limit of 100 calls a day. The worker and GitHub's backup timer together use 48.
 - Key: `YOUTUBE_API_KEY`, a GitHub secret, restricted in Google Cloud to YouTube Data API v3. It is sent as a header.
-- Stored: channel ID, video ID and start time only, replaced every hour and expiring after seven days. YouTube's terms and Google's privacy policy are linked in Vigil's method.
+- Stored: channel ID, video ID and start time only, replaced on every run and expiring after seven days. YouTube's terms and Google's privacy policy are linked in Vigil's method.
 - Source: https://developers.google.com/youtube/v3/determine_quota_cost
 
 ### Not used (Vigil)

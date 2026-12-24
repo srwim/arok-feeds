@@ -39,7 +39,7 @@ name: Vigil snapshots
     - cron: '2,17,32,47 * * * *'
     - cron: '23 */4 * * *'
     - cron: '41 * * * *'
-    - cron: '51 * * * *'
+    - cron: '51 */2 * * *'
 permissions:
   contents: read
 jobs:
@@ -580,7 +580,7 @@ jobs:
     if: >-
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
       ((github.event_name == 'workflow_dispatch' && inputs.collector == 'streams') ||
-       (github.event_name == 'schedule' && vars.VIGIL_ENABLED == 'true' && github.event.schedule == '51 * * * *'))
+       (github.event_name == 'schedule' && vars.VIGIL_ENABLED == 'true' && github.event.schedule == '51 */2 * * *'))
     runs-on: ubuntu-latest
     concurrency:
       group: vigil-streams-${{ github.ref }}
@@ -604,7 +604,7 @@ jobs:
             # The key goes in a header, so it never appears in an address.
             curl --fail --silent --proto '=https' --max-time 45 --output "$1" --header @<(printf 'X-Goog-Api-Key: %s' "$YOUTUBE_API_KEY") "https://www.googleapis.com/youtube/v3/$2"
           }
-          # Two searches an hour: 48 of the 100 YouTube allows each day.
+          # Two searches a run. The worker and GitHub's backup timer each run every two hours: 48 of YouTube's 100 a day.
           for channel in UCoMdktPbSTixAyNGwb-UYkQ UCJg9wBPyKMNA5sRDnvzmkdg; do
             api "$RUNNER_TEMP/$channel.json" "search?part=id&type=video&eventType=live&maxResults=20&channelId=$channel"
           done
