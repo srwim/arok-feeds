@@ -82,6 +82,13 @@ Checked by Claude on 2026-12-20 for the Vigil spec (vigil/SPEC.md). An adapter m
 - Licence: CC0 (public domain). Credit "CISA KEV catalog" with a link to https://www.cisa.gov/kev.
 - Not geolocated: panel only, not a map layer.
 
+### YouTube Data API (Vigil: Watch live)
+- Use: once an hour, find the main live stream of Sky News and LiveNOW from FOX. Their channel addresses fail because they run several streams at once. Every other channel works without it.
+- Endpoints: `search.list` (one call per channel) and `videos.list` (one call). Search has its own limit of 100 calls a day; this uses 48.
+- Key: `YOUTUBE_API_KEY`, a GitHub secret, restricted in Google Cloud to YouTube Data API v3. It is sent as a header.
+- Stored: channel ID, video ID and start time only, replaced every hour and expiring after seven days. YouTube's terms and Google's privacy policy are linked in Vigil's method.
+- Source: https://developers.google.com/youtube/v3/determine_quota_cost
+
 ### Not used (Vigil)
 - ACLED: commercial entities need a corporate licence; data updates weekly. Link out only.
 - OpenSky Network: live API is for research and non-commercial use. Not used.
@@ -101,5 +108,6 @@ Robert decided on 2026-12-20 to skip X: no ingest, links or embeds. The official
 
 ## Secrets and identifiers needed at migration (Robert)
 - `FIRMS_MAP_KEY` (GitHub secret).
+- `YOUTUBE_API_KEY` (GitHub secret), for the Watch live lookup.
 - NWS User-Agent contact string (a repository variable, not secret).
 - FTPS secrets already listed in the migration checklist.

@@ -18,6 +18,7 @@ name: Vigil snapshots
           - gdelt
           - kev
           - dials
+          - streams
       reset:
         description: Start the named collector file over (manual recovery only)
         type: choice
@@ -38,6 +39,7 @@ name: Vigil snapshots
     - cron: '2,17,32,47 * * * *'
     - cron: '23 */4 * * *'
     - cron: '41 * * * *'
+    - cron: '51 * * * *'
 permissions:
   contents: read
 jobs:
@@ -573,3 +575,59 @@ jobs:
               --quote "-RNFR $temporary" --quote "-RNTO $key.json" \
               "ftp://$FTPS_TLS_NAME/$temporary"
           done
+
+  streams:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      ((github.event_name == 'workflow_dispatch' && inputs.collector == 'streams') ||
+       (github.event_name == 'schedule' && vars.VIGIL_ENABLED == 'true' && github.event.schedule == '51 * * * *'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: vigil-streams-${{ github.ref }}
+      cancel-in-progress: false
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Fetch and validate streams
+        shell: bash
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          set -euo pipefail
+          : "${YOUTUBE_API_KEY:?}"
+          api() {
+            # The key goes in a header, so it never appears in an address.
+            curl --fail --silent --proto '=https' --max-time 45 --output "$1" --header @<(printf 'X-Goog-Api-Key: %s' "$YOUTUBE_API_KEY") "https://www.googleapis.com/youtube/v3/$2"
+          }
+          # Two searches an hour: 48 of the 100 YouTube allows each day.
+          for channel in UCoMdktPbSTixAyNGwb-UYkQ UCJg9wBPyKMNA5sRDnvzmkdg; do
+            api "$RUNNER_TEMP/$channel.json" "search?part=id&type=video&eventType=live&maxResults=20&channelId=$channel"
+          done
+          ids=$(python -B feeds/streams.py --ids "$RUNNER_TEMP/UCoMdktPbSTixAyNGwb-UYkQ.json" "$RUNNER_TEMP/UCJg9wBPyKMNA5sRDnvzmkdg.json")
+          api "$RUNNER_TEMP/input" "videos?part=snippet,status,liveStreamingDetails&id=$ids"
+          python -B feeds/streams.py "$RUNNER_TEMP/input" --generated "$(date +%s000)" --require-fresh --output "$RUNNER_TEMP/streams.json"
+      - name: Publish by explicit FTPS using the Straylight deployment pattern
+        shell: bash
+        env:
+          FTPS_HOST: ${{ secrets.AROK_FTPS_HOST }}
+          FTPS_TLS_NAME: gator3265.hostgator.com
+          FTPS_USER: ${{ secrets.AROK_FTPS_USER }}
+          FTPS_PASSWORD: ${{ secrets.AROK_FTPS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # The account must be restricted to the dedicated feed directory.
+          [[ "$FTPS_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          : "${FTPS_USER:?}" "${FTPS_PASSWORD:?}"
+          curl --fail --silent --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --show-error --output /dev/null "ftp://$FTPS_TLS_NAME/.arok-feeds-root"
+          temporary=".streams-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tmp"
+          curl --fail --silent --show-error --ssl-reqd --connect-to "$FTPS_TLS_NAME:21:$FTPS_HOST:21" --max-time 90 \
+            --user "$FTPS_USER:$FTPS_PASSWORD" \
+            --upload-file "$RUNNER_TEMP/streams.json" \
+            --quote "-RNFR $temporary" --quote "-RNTO streams.json" \
+            "ftp://$FTPS_TLS_NAME/$temporary"

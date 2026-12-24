@@ -31,6 +31,8 @@ fixtures/synthetic-gdelt/outlets.json
 kev.py
 nws.py
 snapshot.py
+streams.py
+test_streams.py
 test_cneos.py
 test_layers.py
 test_manifest.py

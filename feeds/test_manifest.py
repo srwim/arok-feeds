@@ -45,7 +45,7 @@ class CollectorWorkflow(unittest.TestCase):
         self.assertNotIn('.htaccess', self.workflow)
         publishers = {k for k, v in self.jobs.items() if '--upload-file' in v}
         self.assertEqual(publishers, set(self.jobs) - {'fixtures'})
-        self.assertEqual(len(publishers), 10)
+        self.assertEqual(len(publishers), 11)
         for name in publishers:
             for step in self.jobs[name].split('      - name:'):
                 if '--upload-file' not in step:
@@ -72,7 +72,7 @@ class CollectorWorkflow(unittest.TestCase):
             self.assertIn('RESET: ${{ inputs.reset }}',self.jobs[name])
             self.assertRegex(self.jobs[name],r'feeds/prior.py "[^"]+" '+re.escape(primary))
         crons = re.findall(r"- cron: '([^']+)'", header)
-        self.assertEqual(len(set(crons)), 10)
+        self.assertEqual(len(set(crons)), 11)
         for name in choices:
             condition = ' '.join(self.jobs[name].split('if: >-')[1].split('runs-on:')[0].split())
             cron = re.search(r"github.event.schedule == '([^']+)'", condition)[1]
